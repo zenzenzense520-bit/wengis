@@ -1,4 +1,4 @@
-import * as echarts from 'echarts/core';
+﻿import * as echarts from 'echarts/core';
 import { PieChart, BarChart } from 'echarts/charts';
 import { TitleComponent, TooltipComponent, GridComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
@@ -97,7 +97,7 @@ export function createChartsPanel(panel: HTMLElement, spots: SpotProperties[]): 
       grid: { left: 64, right: 16, top: 8, bottom: 8 },
       xAxis: { type: 'value' },
       yAxis: { type: 'category', data: prov.map((p) => p[0]).reverse(), axisLabel: { fontSize: 10 } },
-      series: [{ type: 'bar', data: prov.map((p) => p[1]).reverse(), itemStyle: { color: '#7b241c' } }],
+      series: [{ type: 'bar', data: prov.map((p) => p[1]).reverse(), itemStyle: { color: '#0a84ff' } }],
     });
 
     // 朝代柱（时间轴顺序）

@@ -104,10 +104,10 @@ npm run dev                         # http://localhost:43200
 - [x] 省界面图层、客户端核密度图层、GeoServer WMS/WFS 前端接入
 - [x] GeoJSON 全量数据校验与 GeoJSON→SQL 工具
 - [x] PostGIS 建库建表 SQL、GeoServer 发布文档
-- [x] 安装 PostGIS 3.6.2 二进制包（PG18 扩展文件已就位）；尚待连接数据库执行 `CREATE EXTENSION` 验证
+- [x] 安装 PostGIS 3.6.2 并连接数据库执行 `CREATE EXTENSION postgis/postgis_raster` 验证（`SELECT PostGIS_version()` 返回 3.6.2）
 - [x] 安装 JDK 21 + GeoServer 2.28.5；发布 `wengis:ancient_5a`（148 点）与 `wengis:provinces`（35 面）；启用 Jetty CORS（默认未开，需改 `web.xml` 后重启）
 - [ ] 完成人工复核：名称/省份/评定年份已对照本地文旅部名录机器核对；坐标有 3 条省界异常待看图；148 条分类、朝代、遗产身份和 210 条排除理由仍需逐条查权威来源（详见 docs/04）
-- [x] 用 PostGIS 建库入库 148 处景区、35 个省界面并发布图层；WFS GetFeature / WMS GetMap 均返回业务数据；**浏览器端到端验证 11/11 通过**（2026-10-16，WFS 数据源切换、弹窗、WMS 点/省界图层、无 pageerror/console error）
+- [x] 用 PostGIS 建库入库 148 处景区、35 个省界面并发布图层；WFS GetFeature / WMS GetMap 均返回业务数据；**浏览器端到端验证全部通过**（2026-10-25 复核：CORS 回显、WFS 切换加载 148 点、WMS 点/省界服务端渲染、时间轴筛选联动（累计到明 130/仅明 44/重置 148）、本地与 WFS 两种数据源下点击弹窗均正常、console 0 error/0 warning）
 
 ## 七、课程考核点对应
 
