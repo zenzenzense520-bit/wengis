@@ -1,4 +1,4 @@
-﻿import * as echarts from 'echarts/core';
+import * as echarts from 'echarts/core';
 import { PieChart, BarChart } from 'echarts/charts';
 import { TitleComponent, TooltipComponent, GridComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
@@ -128,8 +128,30 @@ export function createChartsPanel(panel: HTMLElement, spots: SpotProperties[]): 
     });
   };
 
+  // 图表文字/坐标轴/分隔线颜色跟随 CSS 语义色（浅色/深色模式自适应）
+  const applyTheme = (): void => {
+    const css = getComputedStyle(document.documentElement);
+    const ink = css.getPropertyValue('--label-secondary').trim() || '#6e6e73';
+    const line = css.getPropertyValue('--separator').trim() || 'rgba(60,60,67,0.16)';
+    const axisStyle = {
+      axisLabel: { color: ink },
+      axisLine: { lineStyle: { color: line } },
+      splitLine: { lineStyle: { color: line } },
+    };
+    categoryChart.setOption({ series: [{ label: { color: ink } }] });
+    [provinceChart, dynastyChart, yearChart].forEach((c) => {
+      c.setOption({ textStyle: { color: ink }, xAxis: axisStyle, yAxis: axisStyle });
+    });
+  };
+
   render();
-  const unsubscribe = filterStore.subscribe(render);
+  applyTheme();
+  const unsubscribe = filterStore.subscribe(() => {
+    render();
+    applyTheme();
+  });
+  const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+  colorScheme.addEventListener('change', applyTheme);
   const resizeObserver = new ResizeObserver(() => {
     [categoryChart, provinceChart, dynastyChart, yearChart].forEach((c) => c.resize());
   });
@@ -137,6 +159,7 @@ export function createChartsPanel(panel: HTMLElement, spots: SpotProperties[]): 
 
   return () => {
     unsubscribe();
+    colorScheme.removeEventListener('change', applyTheme);
     resizeObserver.disconnect();
     [categoryChart, provinceChart, dynastyChart, yearChart].forEach((c) => c.dispose());
   };
