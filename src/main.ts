@@ -6,6 +6,7 @@ import { loadWfsSpots, probeGeoServer } from './map/serviceLayers';
 import type { SpotCollection, SpotProperties } from './types/spot';
 import { createTimeline } from './components/Timeline';
 import { createFilterPanel } from './components/FilterPanel';
+import { bindDrawerGesture } from './components/drawerGesture';
 // Vite 将 GeoJSON 作为静态资源 URL 处理
 import spotsUrl from '../data/geojson/ancient_5a_full.geojson?url';
 import provincesUrl from '../data/geojson/china_provinces_wgs84.geojson?url';
@@ -65,8 +66,33 @@ function bindChartsDrawer(spots: SpotProperties[]): void {
   const panel = document.getElementById('charts-panel');
   let chartsReady = false;
 
+  // 开合统一入口：同步 aria 状态；关闭后把焦点还给触发按钮（不让用户“迷路”）
+  const setOpen = (open: boolean): void => {
+    drawer?.classList.toggle('open', open);
+    drawer?.setAttribute('aria-hidden', String(!open));
+    toggle?.setAttribute('aria-expanded', String(open));
+    if (open) {
+      close?.focus({ preventScroll: true });
+    } else if (drawer?.contains(document.activeElement)) {
+      toggle?.focus({ preventScroll: true });
+    }
+  };
+  drawer?.setAttribute('role', 'complementary');
+  drawer?.setAttribute('aria-label', '统计分析');
+  toggle?.setAttribute('aria-controls', 'charts-drawer');
+  setOpen(false);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && drawer?.classList.contains('open')) {
+      setOpen(false);
+    }
+  });
+  const head = drawer?.querySelector<HTMLElement>('.charts-drawer-head');
+  if (drawer && head) {
+    bindDrawerGesture(drawer, head, () => setOpen(false));
+  }
+
   toggle?.addEventListener('click', async () => {
-    drawer?.classList.add('open');
+    setOpen(true);
     if (!chartsReady && panel) {
       chartsReady = true;
       try {
@@ -78,7 +104,7 @@ function bindChartsDrawer(spots: SpotProperties[]): void {
       }
     }
   });
-  close?.addEventListener('click', () => drawer?.classList.remove('open'));
+  close?.addEventListener('click', () => setOpen(false));
 }
 
 /** 绑定点位数据源切换：本地 GeoJSON / GeoServer WFS，带健康检查与失败回退 */
