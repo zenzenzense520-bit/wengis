@@ -4,6 +4,19 @@ import { CATEGORY_COLORS } from '../config/layers';
 
 // 景区信息弹窗（OpenLayers Overlay）
 
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+    return entities[character] ?? character;
+  });
+}
+
 /** 弹窗句柄 */
 export interface PopupHandle {
   overlay: Overlay;
@@ -14,9 +27,11 @@ export interface PopupHandle {
 
 function renderContent(properties: SpotProperties): string {
   const color = CATEGORY_COLORS[properties.category] ?? '#333333';
+  const category = escapeHtml(properties.category);
+  const dynasty = escapeHtml(properties.dynasty);
   const tags: string[] = [
-    `<span class="tag" style="background:${color}">${properties.category}</span>`,
-    `<span class="tag">${properties.dynasty}</span>`,
+    `<span class="tag" style="background:${color}">${category}</span>`,
+    `<span class="tag">${dynasty}</span>`,
   ];
   if (properties.worldHeritage) {
     tags.push('<span class="tag tag-heritage">世界遗产</span>');
@@ -24,14 +39,16 @@ function renderContent(properties: SpotProperties): string {
   if (properties.majorSite) {
     tags.push('<span class="tag tag-site">全国重点文保</span>');
   }
-  const note = properties.note ? `<p class="popup-note">${properties.note}</p>` : '';
+  const note = properties.note
+    ? `<div class="popup-note"><span class="popup-note-label">景区说明</span><p>${escapeHtml(properties.note)}</p></div>`
+    : '';
   return `
-    <div class="popup-title">${properties.name}</div>
+    <h2 class="popup-title">${escapeHtml(properties.name)}</h2>
     <div class="popup-tags">${tags.join('')}</div>
-    <table class="popup-table">
-      <tr><td>地区</td><td>${properties.province} · ${properties.city}</td></tr>
-      <tr><td>5A 评定</td><td>${properties.ratingYear} 年</td></tr>
-    </table>
+    <dl class="popup-facts">
+      <div class="popup-fact"><dt>所在地区</dt><dd>${escapeHtml(properties.province)} · ${escapeHtml(properties.city)}</dd></div>
+      <div class="popup-fact"><dt>5A 评定</dt><dd>${properties.ratingYear} 年</dd></div>
+    </dl>
     ${note}
   `;
 }

@@ -7,6 +7,8 @@ import type { SpotCollection, SpotProperties } from './types/spot';
 import { createTimeline } from './components/Timeline';
 import { createFilterPanel } from './components/FilterPanel';
 import { bindDrawerGesture } from './components/drawerGesture';
+import { bindPlaceResolver } from './components/PlaceResolver';
+import { filterStore, matchesFilter } from './state/filterStore';
 // Vite 将 GeoJSON 作为静态资源 URL 处理
 import spotsUrl from '../data/geojson/ancient_5a_full.geojson?url';
 import provincesUrl from '../data/geojson/china_provinces_wgs84.geojson?url';
@@ -31,6 +33,7 @@ async function bootstrap(): Promise<void> {
 
     // 提取属性供筛选/时间轴/图表使用
     const spots = spotsData.features.map((f) => f.properties);
+    bindMapOverview(spots);
 
     const timelineBar = document.getElementById('timeline-bar');
     const filterPanel = document.getElementById('filter-panel');
@@ -39,6 +42,10 @@ async function bootstrap(): Promise<void> {
     }
     if (filterPanel) {
       createFilterPanel(filterPanel, spots);
+    }
+    const placeResolver = document.querySelector<HTMLElement>('.literature-panel');
+    if (placeResolver) {
+      bindPlaceResolver(placeResolver, viewer);
     }
     bindChartsDrawer(spots);
     bindDataSourceSwitch(viewer, spotsData);
@@ -56,6 +63,19 @@ async function bootstrap(): Promise<void> {
       loading.classList.add('error');
     }
   }
+}
+
+/** 让地图概览数值与时间轴、筛选器、图表保持同一筛选状态 */
+function bindMapOverview(spots: SpotProperties[]): void {
+  const count = document.getElementById('map-result-count');
+  if (!count) {
+    return;
+  }
+  const render = (): void => {
+    count.textContent = String(spots.filter((spot) => matchesFilter(spot, filterStore.getState())).length);
+  };
+  render();
+  filterStore.subscribe(render);
 }
 
 /** 绑定统计分析抽屉开关；首次打开时按需动态加载 ECharts，减小首屏体积 */
