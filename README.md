@@ -1,4 +1,8 @@
+> 🗺️ **[点击一键在线打开 WENGIS 文脉地理图谱（GitHub Pages）](https://zenzenzense520-bit.github.io/wengis/)**
+
 # WENGIS 文脉地理信息系统（前端）
+
+[![WENGIS CI](https://github.com/zenzenzense520-bit/wengis/actions/workflows/ci.yml/badge.svg)](https://github.com/zenzenzense520-bit/wengis/actions/workflows/ci.yml)
 
 全国古代类 5A 级旅游景区时空可视化平台的**纯前端工程**：Vite + TypeScript（严格模式）+ OpenLayers + ECharts。
 交互遵循 Apple Human Interface Guidelines 的设计思路（系统字体、语义色、毛玻璃材质、分组列表、两选项数据源分段控件、Switch 开关、浅色/深色自适应、键盘焦点环、减少动态效果支持）；地图弹窗以标题、景区信息和独立说明文字建立阅读层级。视觉采用墨绿、暖纸与金石点缀，形成面向文化地理图谱的独立识别。
@@ -28,8 +32,8 @@
 在工程根目录（含 `package.json` 的目录）执行，以 PowerShell 为例：
 
 ```powershell
-# 1. 进入工程目录
-Set-Location D:\WENGIS-frontend-20261016\wengis-frontend
+# 1. 进入工程目录（如尚未克隆，先执行 git clone https://github.com/zenzenzense520-bit/wengis.git）
+Set-Location wengis
 
 # 2. 安装依赖（.npmrc 已指向 npmmirror 国内镜像）
 npm install
@@ -82,7 +86,7 @@ GeoServer 需开启 CORS 才能被浏览器跨域访问。
 
 候选位置被选中后，地图会聚焦并显示独立标记；省域和可确认的朝代条件会同步进入现有筛选器。没有可靠单一朝代对应的别名仅按省域筛选，并回到全部朝代，避免把不确定年代伪装成精确结论。
 
-GitHub Actions 在推送和 Pull Request 时运行数据校验、类型检查、生产构建与 Playwright 浏览器回归，并在失败时保留浏览器 trace。
+GitHub Actions 在推送和 Pull Request 时运行数据校验、类型检查、生产构建与 Playwright 浏览器回归，并在失败时保留浏览器 trace；推送到 `master` 分支时自动构建并发布到 GitHub Pages（线上默认使用免 key 的 ArcGIS 街道底图，如已在仓库 Actions Variables 中配置 `VITE_TIANDITU_KEY` 则自动启用天地图）。
 
 ## 生产部署
 
@@ -127,7 +131,7 @@ server {
 
 **IIS / Apache / OSS / Nginx 其他方案**：把 `dist/` 内全部文件上传到站点根目录即可。
 
-**部署在子路径**（如 `https://host/wengis/`）：构建前在 `vite.config.ts` 的 `defineConfig` 中加入 `base: '/wengis/'`，并同步修改 `index.html` 里 favicon 的路径（`/favicon.svg`）。
+- **GitHub Pages / 子路径部署**：`vite.config.ts` 已设置 `base: './'`，可直接部署在站点根目录或任意子路径（如 `https://zenzenzense520-bit.github.io/wengis/`）。
 
 ### 4. 部署注意事项
 

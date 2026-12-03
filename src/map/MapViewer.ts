@@ -83,6 +83,7 @@ export class MapViewer {
   private readonly literaryPlaceLayer: VectorLayer<VectorSource>;
   private readonly literarySequenceSource: VectorSource;
   private readonly literarySequenceLayer: VectorLayer<VectorSource>;
+  private currentBasemap: BasemapId = DEFAULT_BASEMAP;
 
   constructor(
     target: HTMLElement,
@@ -224,6 +225,7 @@ export class MapViewer {
     });
 
     document.querySelectorAll<HTMLInputElement>('input[name="basemap"]').forEach((radio) => {
+      radio.checked = radio.value === this.currentBasemap;
       radio.addEventListener('change', () => {
         if (radio.checked) {
           this.switchBasemap(radio.value as BasemapId);
@@ -249,8 +251,12 @@ export class MapViewer {
     const layers = createBasemap(id);
     if (layers.length === 0) {
       window.alert('天地图底图需要先在 .env.local 配置 VITE_TIANDITU_KEY（免费申请）');
+      document.querySelectorAll<HTMLInputElement>('input[name="basemap"]').forEach((radio) => {
+        radio.checked = radio.value === this.currentBasemap;
+      });
       return;
     }
+    this.currentBasemap = id;
     this.basemapGroup.setLayers(new Collection<BaseLayer>(layers));
   }
 

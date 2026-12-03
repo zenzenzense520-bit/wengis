@@ -40,6 +40,9 @@ test('homepage loads the map and live national count', async ({ page }) => {
   await expect(page.locator('#map-result-count')).toHaveText('148');
   await expect(page.locator('.ol-viewport canvas')).toBeVisible();
   await expect(page.locator('.ol-scale-line')).toBeVisible();
+  await expect(page.locator('input[name="basemap"]:checked')).toHaveValue(
+    process.env.CI ? 'arcgis-street' : /^(arcgis-street|tdt-vec)$/,
+  );
 });
 
 test('data sources use a labelled segmented control with a clear selected state', async ({ page }) => {
@@ -55,11 +58,7 @@ test('data sources use a labelled segmented control with a clear selected state'
   await expect(sourceGroup.getByText('离线数据')).toBeVisible();
   await expect(sourceGroup.getByText('服务端矢量')).toBeVisible();
 
-  const selectedStyle = await localSource.locator('..').evaluate((label) => {
-    const styles = getComputedStyle(label);
-    return { background: styles.backgroundColor, borderColor: styles.borderTopColor };
-  });
-  expect(selectedStyle.background).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(localSource.locator('..')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
 });
 
 test('spot popup gives its title, facts, and note a readable hierarchy', async ({ page }) => {
