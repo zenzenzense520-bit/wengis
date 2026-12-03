@@ -1,11 +1,21 @@
 import Overlay from 'ol/Overlay';
 import type { SpotProperties } from '../types/spot';
 import { CATEGORY_COLORS } from '../config/layers';
-import { escapeHtml } from '../components/escapeHtml';
-import { renderEvidence } from '../components/evidencePanel';
-import { ratingYearStatus } from '../data/spotEvidence';
 
 // 景区信息弹窗（OpenLayers Overlay）
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+    return entities[character] ?? character;
+  });
+}
 
 /** 弹窗句柄 */
 export interface PopupHandle {
@@ -17,31 +27,29 @@ export interface PopupHandle {
 
 function renderContent(properties: SpotProperties): string {
   const color = CATEGORY_COLORS[properties.category] ?? '#333333';
+  const category = escapeHtml(properties.category);
+  const dynasty = escapeHtml(properties.dynasty);
   const tags: string[] = [
-    `<span class="tag" style="background:${color}">${escapeHtml(properties.category)}</span>`,
-    `<span class="tag">${escapeHtml(properties.dynasty)}</span>`,
+    `<span class="tag" style="background:${color}">${category}</span>`,
+    `<span class="tag">${dynasty}</span>`,
   ];
   if (properties.worldHeritage) {
-    // 遗产与文保标签保留样例口径，证据状态按字段展示。
-    const label = properties.evidence?.heritageSources.length ? '世界遗产（关联已核验）' : '世界遗产（待核验）';
-    tags.push(`<span class="tag tag-heritage">${label}</span>`);
+    tags.push('<span class="tag tag-heritage">世界遗产</span>');
   }
   if (properties.majorSite) {
-    tags.push('<span class="tag tag-site">全国重点文保（待核验）</span>');
+    tags.push('<span class="tag tag-site">全国重点文保</span>');
   }
-  const note = properties.note ? `<p class="popup-note">${escapeHtml(properties.note)}</p>` : '';
-  // 优先显示官方年份原文，山海关双年份不能在主表里被压成单年。
-  const ratingSource = properties.evidence?.ratingSources[0];
-  const listedYears = ratingSource ? `${ratingSource.officialYearText}${ratingYearStatus(properties) === 'conflict' ? '（详情页年份冲突，待核查）' : ''}` : `${properties.ratingYear} 年（样例）`;
+  const note = properties.note
+    ? `<div class="popup-note"><span class="popup-note-label">景区说明</span><p>${escapeHtml(properties.note)}</p></div>`
+    : '';
   return `
-    <div class="popup-title">${escapeHtml(properties.name)}</div>
+    <h2 class="popup-title">${escapeHtml(properties.name)}</h2>
     <div class="popup-tags">${tags.join('')}</div>
-    <table class="popup-table">
-      <tr><td>地区</td><td>${escapeHtml(properties.province)} · ${escapeHtml(properties.city)}</td></tr>
-      <tr><td>5A 列示年份</td><td>${escapeHtml(listedYears)}</td></tr>
-    </table>
+    <dl class="popup-facts">
+      <div class="popup-fact"><dt>所在地区</dt><dd>${escapeHtml(properties.province)} · ${escapeHtml(properties.city)}</dd></div>
+      <div class="popup-fact"><dt>5A 评定</dt><dd>${properties.ratingYear} 年</dd></div>
+    </dl>
     ${note}
-    ${renderEvidence(properties)}
   `;
 }
 
@@ -63,13 +71,7 @@ export function createPopup(popupElement: HTMLElement): PopupHandle {
   const show = (properties: SpotProperties, coordinate: number[]): void => {
     contentElement.innerHTML = renderContent(properties);
     popupElement.classList.remove('hidden');
-    // 切换点位后从标题开始阅读，避免保留上一景区的来源滚动位置。
-    popupElement.scrollTop = 0;
     overlay.setPosition(coordinate);
-    // 新增来源使弹窗变高；布局完成后重新平移，避免标题被地图边缘裁切。
-    requestAnimationFrame(() => {
-      if (overlay.getPosition()) overlay.panIntoView({ animation: { duration: 200 } });
-    });
   };
 
   const hide = (): void => {

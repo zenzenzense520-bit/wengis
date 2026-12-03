@@ -3,37 +3,36 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WENGIS 文脉地理信息系统</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="theme-color" content="#1c2b25" />
+    <title>WENGIS · 文脉地理图谱</title>
   </head>
   <body>
     <div id="app">
       <header class="top-bar">
-        <h1>WENGIS 文脉地理信息系统</h1>
-        <span class="subtitle">全国古代类 5A 级旅游景区时空可视化平台</span>
+        <div class="brand-lockup">
+          <span class="brand-seal" aria-hidden="true">文</span>
+          <div class="brand-copy">
+            <h1>WENGIS</h1>
+            <span>文脉地理图谱</span>
+          </div>
+        </div>
+        <span class="subtitle">CHINA · CULTURAL LANDSCAPE <i aria-hidden="true"></i> 古代景区时空叙事</span>
+        <button id="charts-toggle" class="charts-toggle" type="button" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
+            <path d="M3 16.5h14M5.5 13V9.5M10 13V4.5M14.5 13V7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+          统计分析
+        </button>
       </header>
+      <div id="timeline-bar" class="timeline-bar"></div>
       <div class="layout">
         <aside class="side-panel">
-          <!-- 新增组合筛选与实时统计；明确样例口径。 -->
-          <section class="panel-block">
-            <h2>筛选样例景区</h2>
-            <form id="filters">
-              <label class="filter-field">名称 / 城市<input id="filter-keyword" type="search" placeholder="例如：故宫、北京" maxlength="100" /></label>
-              <label class="filter-field">省份<select id="filter-province"><option value="">全部省份</option></select></label>
-              <label class="filter-field">文化类别<select id="filter-category"><option value="">全部类别</option></select></label>
-              <label class="filter-field">朝代记录<select id="filter-dynasty"><option value="">全部朝代记录</option></select></label>
-              <!-- 保留累计筛选，明确最早列示口径不等于历年有效等级。 -->
-              <label class="filter-field">5A 列示年份（累计截止）<output id="year-label" for="filter-year"></output><input id="filter-year" type="range" step="1" /></label>
-              <p class="note">朝代按原始记录匹配；年份按官方最早列示年份累计，不表示当年有效 5A 名录。</p>
-              <button type="reset" class="reset-button">重置全部筛选</button>
-            </form>
-            <p id="filter-summary" role="status" aria-live="polite"></p>
-          </section>
-          <section class="panel-block"><h2>当前结果类别分布</h2><div id="statistics"></div></section>
           <section class="panel-block">
             <h2>底图</h2>
             <label class="layer-toggle">
               <input type="radio" name="basemap" value="tdt-vec" />
-              天地图矢量（需配置）
+              天地图矢量（需 key）
             </label>
             <label class="layer-toggle">
               <input type="radio" name="basemap" value="tdt-img" />
@@ -55,30 +54,114 @@
           <section class="panel-block">
             <h2>图层控制</h2>
             <label class="layer-toggle">
+              <input type="checkbox" id="layer-provinces" checked />
+              省级行政区面
+            </label>
+            <label class="layer-toggle">
               <input type="checkbox" id="layer-spots" checked />
-              古代类 5A 景区（样例）
+              古代类 5A 景区（148 处）
             </label>
             <label class="layer-toggle">
               <input type="checkbox" id="layer-cluster" checked />
               聚合显示
             </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="layer-heatmap" />
+              核密度分析
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="layer-wms-spots" />
+              GeoServer WMS 点（服务端渲染）
+            </label>
+            <label class="layer-toggle">
+              <input type="checkbox" id="layer-wms-provinces" />
+              GeoServer WMS 省界
+            </label>
+          </section>
+          <section class="panel-block data-source-panel">
+            <h2 id="data-source-heading">点位数据源</h2>
+            <div class="data-source-segment" role="radiogroup" aria-labelledby="data-source-heading">
+              <label class="data-source-option">
+                <input type="radio" name="data-source" value="local" checked />
+                <span class="data-source-option-title">本地 GeoJSON</span>
+                <span class="data-source-option-detail">离线数据</span>
+              </label>
+              <label class="data-source-option">
+                <input type="radio" name="data-source" value="wfs" />
+                <span class="data-source-option-title">GeoServer WFS</span>
+                <span class="data-source-option-detail">服务端矢量</span>
+              </label>
+            </div>
+            <p id="data-source-status" class="note" role="status" aria-live="polite"></p>
+          </section>
+          <section class="panel-block literature-panel" aria-label="古今地名检索">
+            <div class="literature-heading">
+              <div>
+                <h2>文献寻踪</h2>
+                <p>从诗文地名，走向地图现场</p>
+              </div>
+              <span class="literature-index">01 / PLACE</span>
+            </div>
+            <form id="place-resolver-form" class="place-resolver-form">
+              <label class="sr-only" for="place-resolver-text">输入诗文或史料片段</label>
+              <textarea
+                id="place-resolver-text"
+                rows="3"
+                placeholder="输入诗文或史料片段…"
+                spellcheck="false"
+              ></textarea>
+              <div class="place-resolver-actions">
+                <button id="place-resolver-sample" class="place-sample-button" type="button">试读一首</button>
+                <button class="place-submit-button" type="submit">寻迹 <span aria-hidden="true">↗</span></button>
+              </div>
+            </form>
+            <p id="place-resolver-status" class="place-resolver-status" aria-live="polite">
+              输入诗文或史料片段，识别可解释的地名候选。
+            </p>
+            <div id="place-resolver-results" class="place-resolver-results" aria-live="polite"></div>
+            <p class="place-editorial-note">
+              当前为本地演示词表匹配，不是统计 NER。虚线仅连接文本中可唯一解析地名的出现顺序，不代表人物行迹或真实路线；古今对应须结合史料复核。
+            </p>
           </section>
           <section class="panel-block">
-            <h2>类别图例</h2>
-            <div id="legend" class="legend"></div>
+            <h2>筛选</h2>
+            <div id="filter-panel"></div>
           </section>
           <section class="panel-block">
             <h2>数据说明</h2>
             <p class="note">
-              有有效配置时使用天地图，否则使用 ArcGIS。当前仅展示 47 个样例，
-              坐标为 WGS84 近似值（约 1 km 精度），统计仅描述当前样例。
-              47 条已匹配文旅部 2025-03-11 名单：45 条年份一致，山海关为 2007/2018 多年份记录，殷墟列表与详情年份冲突，待核查。
-              5 条已核验遗产关联，并记录坐标候选；候选不等于入口，原样例点位仍待核验，详见弹窗。
+              底图为天地图（CGCS2000，中文标注），数据统一 WGS84；
+              共 148 处古代类 5A 景区，坐标来自 47 处权威样例与天地图地理编码（省界校验）。
+              时间轴按最早始建朝代归组，勾选"累计显示"可查看历史演进。
             </p>
           </section>
         </aside>
-        <main class="map-container"><div id="map"></div><p id="empty-results" class="empty-results hidden" role="status">没有符合条件的样例景区，请调整条件或重置。</p></main>
+        <main id="map" class="map-container" aria-label="中国古代文化景区地图">
+          <section class="map-overview" aria-label="当前地图筛选统计">
+            <span class="map-kicker">CULTURAL ATLAS <i aria-hidden="true"></i> 全国总览</span>
+            <div class="map-overview-value">
+              <strong id="map-result-count" aria-live="polite" aria-atomic="true">148</strong>
+              <span>处景区<br /><small>当前筛选结果</small></span>
+            </div>
+            <div class="map-overview-foot">
+              <span class="map-status-dot" aria-hidden="true"></span>
+              <span>时空分布视图</span>
+              <span class="map-coordinate-label">WGS84</span>
+            </div>
+          </section>
+          <div class="map-note" aria-hidden="true">
+            <span class="map-note-mark">文</span>
+            <span>以地理为经，以历史为纬</span>
+          </div>
+        </main>
       </div>
+      <aside id="charts-drawer" class="charts-drawer" aria-hidden="true">
+        <div class="charts-drawer-head">
+          <span>统计分析（随筛选联动）</span>
+          <button id="charts-close" class="charts-close" type="button" aria-label="关闭">×</button>
+        </div>
+        <div id="charts-panel" class="charts-panel"></div>
+      </aside>
       <div id="popup" class="ol-popup hidden">
         <div id="popup-content"></div>
       </div>
